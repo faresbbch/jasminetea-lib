@@ -1,6 +1,9 @@
 """Errors Module
 
-This module contains the functions that verify the arguments given by the user (sample, subset, parameters, etc.) before any computation. Keeping all the checks in one place means each public function validates its inputs once, with the same error messages everywhere, while the internal computing functions can skip checks and stay fast.
+This module contains the functions that verify the arguments given by the user (sample,
+subset, parameters, etc.) before any computation. Keeping all the checkings in one place
+means each public function validates its inputs once, with the same error messages 
+everywhere, while the internal computing functions can skip checks and stay fast.
 """
 
 
@@ -8,19 +11,29 @@ import inspect
 
 import numpy as np
 
+# -------------------------------------------------------------------------------------------------
+
 
 def _check_bool_parameter(parameter):
     # Must be exactly True or False (not 0/1)
     if not isinstance(parameter, bool):
         raise TypeError("parameter must be True or False (type bool)")
 
+
+# -------------------------------------------------------------------------------------------------
+
+
 def _check_positive_int_parameter(parameter):
     # Must be an integer >= 1 (bool excluded, since True is an int in Python)
     if not isinstance(parameter, (int, np.integer)) or isinstance(parameter, bool):
         raise TypeError("parameter must be an integer")
     # Must be positive
-    if not parameter > 0: 
+    if not parameter > 0:
         raise ValueError("parameter must be positive")
+
+
+# -------------------------------------------------------------------------------------------------
+
 
 def _check_sample(sample):
     # Must be a numpy array
@@ -38,6 +51,10 @@ def _check_sample(sample):
     # Must contain integers (any integer dtype: int8, int32, int64...)
     if not np.isdtype(sample.dtype, "integral"):
         raise TypeError(f"sample must contain integers, not {sample.dtype}")
+
+
+# -------------------------------------------------------------------------------------------------
+
 
 def _check_subset(sample, subset):
     n = sample.shape[1]  # number of variables (columns) in sample
@@ -61,6 +78,10 @@ def _check_subset(sample, subset):
     if not len(set(subset)) == len(subset):
         raise ValueError("subset contains duplicate indices")
 
+
+# -------------------------------------------------------------------------------------------------
+
+
 def _check_subsetsize(sample, subsetsize):
     # Must be an integer (bool excluded, since True is an int in Python)
     if not isinstance(subsetsize, (int, np.integer)) or isinstance(subsetsize, bool):
@@ -73,9 +94,13 @@ def _check_subsetsize(sample, subsetsize):
         raise ValueError("subsetsize must be smaller than the total number of features: "
                          f"{sample.shape[1]}")
 
+
+# -------------------------------------------------------------------------------------------------
+
+
 def _check_function_in_module(module, funcName):
 
-    # List of public functions defined in this module 
+    # List of public functions defined in this module
     # (imported functions and internal functions starting with "_" excluded)
     available = sorted(
         name
