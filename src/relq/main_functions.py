@@ -183,18 +183,16 @@ def Resolution(sample: NDArray[np.integer]) -> float:
     the state :math:`s`. The resolution is the entropy of this distribution:
 
     .. math::
-       :label: `(1)`
 
-       H[s] = -\sum_s \frac{k_s}{N} \log_2 \frac{k_s}{N}
+       H[s] = -\sum_s \frac{k_s}{N} \log_2 \frac{k_s}{N} \tag{1}
 
     Grouping the states by their number of occurrences :math:`k`,
     with :math:`m_k` the number of states observed exactly :math:`k` times,
     gives equivalently:
 
     .. math::
-       :label: `(2)`
 
-       H[s] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k}{N}
+       H[s] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k}{N} \tag{2}
 
     Logarithms are in base 2, so the resolution is expressed in bits. Marsili &
     Roudi [2]_ use natural logarithms (nats).
@@ -213,7 +211,7 @@ def Resolution(sample: NDArray[np.integer]) -> float:
     :math:`k_{s_1} = 4`, :math:`k_{s_2} = 2`, :math:`k_{s_3} = 1`, :math:`k_{s_4} = 1`
     times.
 
-    The first formula :eq:`(1)` gives:
+    The first formula (1) gives:
 
     .. math::
 
@@ -226,7 +224,7 @@ def Resolution(sample: NDArray[np.integer]) -> float:
     Knowing that the frequency class :math:`k = 1` contains the states :math:`\{s_3, s_4\}`
     and covers 2 observations, :math:`k = 2` contains the states :math:`\{s_2\}`
     and covers 2 observations, :math:`k = 4` contains the states :math:`\{s_1\}`
-    and covers 4 observations, the second formula :eq:`(2)` allows us to compute:
+    and covers 4 observations, the second formula (2) allows us to compute:
 
     .. math::
 
@@ -355,8 +353,10 @@ def ResRel(sample: NDArray[np.integer]) -> tuple[float, float]:
 
     Returns
     -------
-    resolution, relevance : tuple[float, float]
-        The resolution :math:`H[s]` and the relevance :math:`H[K]` of the sample, in bits.
+    resolution : float
+        The resolution :math:`H[s]` of the sample, in bits.
+    relevance : float
+        The relevance :math:`H[K]` of the sample, in bits.
 
     Raises
     ------
@@ -373,41 +373,40 @@ def ResRel(sample: NDArray[np.integer]) -> tuple[float, float]:
 
     Notes
     -----
-    Resolution: 
+    **Resolution**
+
     A row drawn at random from the sample belongs to a state :math:`s` with
     probability :math:`k_s / N`, with :math:`k_s` the number of occurrences of
     the state :math:`s`. The resolution is the entropy of this distribution:
 
     .. math::
-       :label: `(1)`
 
-       H[s] = -\sum_s \frac{k_s}{N} \log_2 \frac{k_s}{N}
+       H[s] = -\sum_s \frac{k_s}{N} \log_2 \frac{k_s}{N} \tag{1}
 
     Grouping the states by their number of occurrences :math:`k`,
     with :math:`m_k` the number of states observed exactly :math:`k` times,
     gives equivalently:
 
     .. math::
-       :label: `(2)`
 
-       H[s] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k}{N}
+       H[s] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k}{N} \tag{2}
 
-    Relevance:
+    **Relevance**
+
     A row drawn at random from the sample belongs to a state observed :math:`k`
     times with probability :math:`k \times m_k / N`. The relevance is the
     entropy of this distribution:
-    
+
     .. math::
-       :label: `(3)`
 
-       H[K] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k \times m_k}{N}
-    
-    In practice, our algorithm uses :eq:`(2)` and :eq:`(3)` that both sum
-    on :math:`k`. Using eq:`(1)` implies to sum on :math:`s` for the resolution
-    and on :math:`k` for the relevance which is suboptimal.
+       H[K] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k \times m_k}{N} \tag{3}
 
-    Logarithms are in base 2, so the resolution is expressed in bits. Marsili &
-    Roudi [2]_ use natural logarithms (nats).
+    In practice, our algorithm uses (2) and (3) that both sum
+    over :math:`k`. Using (1) would require summing over :math:`s` for the resolution
+    and over :math:`k` for the relevance, which is suboptimal.
+
+    Logarithms are in base 2, so the resolution and the relevance are expressed in bits.
+    Marsili & Roudi [2]_ use natural logarithms (nats).
 
     References
     ----------
@@ -430,7 +429,8 @@ def ResRel(sample: NDArray[np.integer]) -> tuple[float, float]:
     The frequency class :math:`k = 4` contains the states :math:`\{s_1\}`
     and covers 4 observations.
 
-    According to :eq:`(2)`:
+    According to (2):
+
     .. math::
 
        H[s] = -\left(\frac{2}{8} \log_2 \frac{1}{8}
@@ -438,7 +438,8 @@ def ResRel(sample: NDArray[np.integer]) -> tuple[float, float]:
               + \frac{4}{8} \log_2 \frac{4}{8}\right)
               = 1.75
 
-    According to :eq:`(3)`:
+    According to (3):
+
     .. math::
 
        H[K] = -\left(\frac{2}{8} \log_2 \frac{2}{8}
@@ -461,7 +462,7 @@ def ResRel(sample: NDArray[np.integer]) -> tuple[float, float]:
 
 
 def CVS(sample: NDArray[np.integer], subsetSize: int=1, iterLimit: int=100,
-        stagnationLimit: int=10, keepDuplicates: bool=False, 
+        stagnationLimit: int=10, keepDuplicates: bool=False,
         subsetExplorerName: str='RandomFeatureReplacement'):
     """
     [writing in progress]
@@ -472,7 +473,7 @@ def CVS(sample: NDArray[np.integer], subsetSize: int=1, iterLimit: int=100,
     err._check_subsetsize(sample, subsetSize)
     err._check_function_in_module(sxp, subsetExplorerName, searchWithoutPrefix=True)
     err._check_bool_parameter(keepDuplicates)
-    
+
     subsetExplorerName = '_' + subsetExplorerName #add the local function prefix
     subsetExplorer = getattr(sxp, subsetExplorerName) # retrieve the explorer function
 

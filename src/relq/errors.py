@@ -1,8 +1,8 @@
 """Errors Module.
 
 This module contains the functions that verify the arguments given by the user (sample,
-subset, parameters, etc.) before any computation. Keeping all the checkings in one place
-means each public function validates its inputs once, with the same error messages 
+subset, parameters, etc.) before any computation. Keeping all the checks in one place
+means each public function validates its inputs once, with the same error messages
 everywhere, while the internal computing functions can skip checks and stay fast.
 """
 
@@ -38,7 +38,7 @@ def _check_sample(sample):
     # Must be a numpy array
     if not isinstance(sample, np.ndarray):
         raise TypeError("sample must be a numpy array")
-    # Must must be 2D
+    # Must be 2D
     if not sample.ndim == 2:
         raise ValueError(f"sample must be 2D, not {sample.ndim}D")
     # Must contain at least one row
@@ -105,7 +105,7 @@ def _check_function_in_module(module, funcName, searchWithoutPrefix=False, prefi
     else:
         prefix=0
 
-    # List of public functions defined in this module
+    # List of functions defined in this module, without their prefix if searchWithoutPrefix
     # (imported functions are excluded)
     available = sorted(
         name[prefix:]
@@ -119,6 +119,6 @@ def _check_function_in_module(module, funcName, searchWithoutPrefix=False, prefi
     # Must be one of the available functions
     if funcName not in available:
         raise ValueError(
-        f"{funcName!r} is not a function of {module.__name__}. "
-        f"Available functions: {', '.join(available)}."
+            f"{funcName!r} is not a function of {module.__name__}. "
+            f"Available functions: {', '.join(available)}."
         )
