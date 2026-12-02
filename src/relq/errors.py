@@ -97,14 +97,20 @@ def _check_subsetsize(sample, subsetsize):
 # -------------------------------------------------------------------------------------------------
 
 
-def _check_function_in_module(module, funcName):
+def _check_function_in_module(module, funcName, searchWithoutPrefix=False, prefixSize=1):
+
+    # Take in account the prefix settings
+    if searchWithoutPrefix:
+        prefix=prefixSize
+    else:
+        prefix=0
 
     # List of public functions defined in this module
-    # (imported functions and internal functions starting with "_" excluded)
+    # (imported functions are excluded)
     available = sorted(
-        name
+        name[prefix:]
         for name, func in inspect.getmembers(module, inspect.isfunction)
-        if func.__module__ == module.__name__ and not name.startswith("_")
+        if func.__module__ == module.__name__
     )
 
     # Must be a string

@@ -39,22 +39,6 @@ def _degeneracy_profile(sample): # m(I) = {k : m_k (number of states with a freq
 # -------------------------------------------------------------------------------------------------
 
 
-def _relevance(sample): # H_K(I) = relevance
-
-    m_I = _degeneracy_profile(sample)
-    N = sample.shape[0]
-
-    k = np.array(list(m_I.keys()))
-    m_k = np.array(list(m_I.values()))
-
-    q = k * m_k / N
-    
-    return float(-(q * np.log2(q)).sum()) + 0.0
-
-
-# -------------------------------------------------------------------------------------------------
-
-
 def _resolution(sample): # H_S(I) = resolution = entropy of s
 
     m_I = _degeneracy_profile(sample)
@@ -67,6 +51,22 @@ def _resolution(sample): # H_S(I) = resolution = entropy of s
     q2 = k / N
     
     return float(-(q1 * np.log2(q2)).sum()) + 0.0
+
+
+# -------------------------------------------------------------------------------------------------
+
+
+def _relevance(sample): # H_K(I) = relevance
+
+    m_I = _degeneracy_profile(sample)
+    N = sample.shape[0]
+
+    k = np.array(list(m_I.keys()))
+    m_k = np.array(list(m_I.values()))
+
+    q = k * m_k / N
+    
+    return float(-(q * np.log2(q)).sum()) + 0.0
 
 
 # -------------------------------------------------------------------------------------------------
