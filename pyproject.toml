@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "relq"
-version = "1.0.0"
+version = "0.1"
 description = "Information-theoretic toolbox for resolution and relevance (Marsili & Roudi, 2022)."
 readme = "README.md"
 authors = [{ name = "Farès Blibeche", email = "faresblibeche@gmail.com" }]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy"]
+dependencies = ["numpy>=2.0", "scipy>=1.13"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -38,4 +38,4 @@ testpaths = ["tests"]
 where = ["src"]
 
 # [project.urls]
-# Repository = "https://github.com/..."
+# Repository = "https://github.com/faresbbch/relq-lib"

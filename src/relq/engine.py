@@ -1,15 +1,16 @@
-"""Utilities Module
+"""Engine Module
 
-This module contains low-level tools that are not meant to be called by the user. Isolating them here keeps the main modules short and easy to read.
+This module contains low-level codes that are not meant to be called by the user. Isolating them here keeps the main modules short and easy to read.
 """
-import numpy as np
 import random as rd
+
+import numpy as np
 
 
 def _subsampling(sample, subset): 
     return sample[:, subset]
 
-def _frequency_profile(sample): # K(I) = {state : k_s (number of states similar to s)}
+def _frequency_profile(sample): # K(I) = {s : k_s (number of states similar to s)}
     
     # Unique rows (= states s) and how many times each one appears (= k_s)
     states, k_s = np.unique(sample, axis=0, return_counts=True)
@@ -88,7 +89,6 @@ def _cvs(sample, subsetSize, iterLimit, stagnationLimit, subsetSelector):
             last_plateau.append(new_subset)
             
             subset = new_subset
-            subsample = new_subsample
             rel = new_rel
             
         else:
@@ -96,7 +96,6 @@ def _cvs(sample, subsetSize, iterLimit, stagnationLimit, subsetSelector):
             last_plateau = [new_subset]
 
             subset = new_subset
-            subsample = new_subsample
             rel = new_rel
 
         i+=1
