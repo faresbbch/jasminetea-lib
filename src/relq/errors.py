@@ -1,11 +1,10 @@
-"""Errors Module
+"""Errors Module.
 
 This module contains the functions that verify the arguments given by the user (sample,
 subset, parameters, etc.) before any computation. Keeping all the checkings in one place
 means each public function validates its inputs once, with the same error messages 
 everywhere, while the internal computing functions can skip checks and stay fast.
 """
-
 
 import inspect
 
