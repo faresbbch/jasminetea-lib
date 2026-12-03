@@ -38,4 +38,4 @@ testpaths = ["tests"]
 where = ["src"]
 
 # [project.urls]
-# Repository = "https://github.com/faresbbch/relq-lib"
+# Repository = "https://github.com/faresbbch/relq"

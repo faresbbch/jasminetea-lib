@@ -1,6 +1,6 @@
 """Engine Module.
 
-This module contains low-level codes that are not meant to be called by the user.
+This module contains low-level functions that are not meant to be called by the user.
 Isolating them here keeps the main modules short and easy to read.
 """
 
@@ -18,7 +18,7 @@ def _subsampling(sample, subset):
 # -------------------------------------------------------------------------------------------------
 
 
-def _frequency_profile(sample): # K(I) = {s : k_s (number of states similar to s)}
+def _frequency_profile(sample):
 
     # Unique rows (= states s) and how many times each one appears (= k_s)
     states, k_s = np.unique(sample, axis=0, return_counts=True)
@@ -29,7 +29,7 @@ def _frequency_profile(sample): # K(I) = {s : k_s (number of states similar to s
 # -------------------------------------------------------------------------------------------------
 
 
-def _degeneracy_profile(sample): # m(I) = {k : m_k (number of states with a frequency k)}
+def _degeneracy_profile(sample):
 
     # Distinct frequencies k and how many states have each one (= m_k)
     k, m_k = np.unique(list(_frequency_profile(sample).values()), return_counts=True)
@@ -39,7 +39,7 @@ def _degeneracy_profile(sample): # m(I) = {k : m_k (number of states with a freq
 # -------------------------------------------------------------------------------------------------
 
 
-def _resolution(sample): # H_S(I) = resolution = entropy of s
+def _resolution(sample):
 
     m_I = _degeneracy_profile(sample)
     N = sample.shape[0]
@@ -56,7 +56,7 @@ def _resolution(sample): # H_S(I) = resolution = entropy of s
 # -------------------------------------------------------------------------------------------------
 
 
-def _relevance(sample): # H_K(I) = relevance
+def _relevance(sample):
 
     m_I = _degeneracy_profile(sample)
     N = sample.shape[0]
@@ -72,7 +72,7 @@ def _relevance(sample): # H_K(I) = relevance
 # -------------------------------------------------------------------------------------------------
 
 
-def _res_rel(sample): # H_S(I) & H_K(I)
+def _res_rel(sample):
 
     m_I = _degeneracy_profile(sample)
     N = sample.shape[0]
@@ -92,7 +92,7 @@ def _res_rel(sample): # H_S(I) & H_K(I)
 # -------------------------------------------------------------------------------------------------
 
 
-def _cvs(sample, subsetSize, iterLimit, stagnationLimit, subsetSelector):
+def _cvs(sample, subsetSize, iterLimit, stagnationLimit, subsetExplorer):
 
     features = range(sample.shape[1])
     subset = tuple(sorted(rd.sample(features, subsetSize)))
@@ -105,7 +105,7 @@ def _cvs(sample, subsetSize, iterLimit, stagnationLimit, subsetSelector):
 
     while i < iterLimit and s < stagnationLimit:
 
-        new_subset = tuple(sorted(subsetSelector(features, subset)))
+        new_subset = tuple(sorted(subsetExplorer(features, subset)))
         new_subsample = _subsampling(sample, new_subset)
         new_rel = _relevance(new_subsample)
 
