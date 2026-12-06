@@ -3,7 +3,7 @@
 Each function receives the indices of all variables and the current subset, and
 returns a new subset, without modifying the one it receives. The functions never
 return any measure: they only propose moves in the space of subsets, so that new
-explorers can be added without changing the rest of RelQ.
+explorers can be added without changing the rest of JasmineTea.
 """
 
 import random as rd

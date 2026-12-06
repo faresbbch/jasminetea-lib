@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "relq"
+name = "jasminetea"
 version = "0.1"
 description = "Information-theoretic toolbox for resolution and relevance (Marsili & Roudi, 2022)."
 readme = "README.md"
@@ -38,4 +38,4 @@ testpaths = ["tests"]
 where = ["src"]
 
 # [project.urls]
-# Repository = "https://github.com/faresbbch/relq"
+# Repository = "https://github.com/faresbbch/jasminetea"
