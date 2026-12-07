@@ -75,7 +75,7 @@ Like an infusion that extracts the essence of tea leaves, JasmineTea aims to ext
   author  = {Blibeche, Farès},
   title   = {JasmineTea: information-theoretic toolbox for resolution and relevance},
   year    = {2026},
-  version = {0.1},
+  version = {0.1.1},
   url     = {https://github.com/faresbbch/jasminetea-lib}
 }
 ```
