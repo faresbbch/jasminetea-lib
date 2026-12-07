@@ -80,6 +80,10 @@ Like an infusion that extracts the essence of tea leaves, JasmineTea aims to ext
 }
 ```
 
+## Author
+
+JasmineTea is developed by Farès Blibeche, during an internship at the Abdus Salam International Centre for Theoretical Physics (ICTP), under the supervision of Matteo Marsili.
+
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](https://github.com/faresbbch/jasminetea-lib/blob/main/LICENSE) file for details.

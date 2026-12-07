@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jasminetea"
-version = "0.1"
-description = "Information-theoretic toolbox for resolution and relevance (Marsili & Roudi, 2022)."
+name = "JasmineTea"
+version = "0.1.1"
+description = "Information-theoretic toolbox for resolution and relevance."
 readme = "README.md"
 authors = [{ name = "Farès Blibeche", email = "faresblibeche@gmail.com" }]
 license = "MIT"
