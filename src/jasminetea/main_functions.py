@@ -597,4 +597,4 @@ def CVS(sample: NDArray[np.integer], subsetSize: int=1, iterLimit: int=100,
     rel, last_plateau = eg._cvs(sample, subsetSize, iterLimit, stagnationLimit, subsetExplorer)
 
     return cnt.CVSResult(relevance=rel, visited_subsets=tuple(last_plateau),
-                         subsets_size=subsetSize, sample=sample)
+                         subset_size=subsetSize, sample=sample)
