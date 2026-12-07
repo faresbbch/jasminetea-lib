@@ -89,7 +89,7 @@ def _check_subsetsize(sample, subsetsize):
     if not subsetsize > 0:
         raise ValueError("subsetsize must be positive")
     # Must be smaller than the total number of features
-    if not subsetsize < sample.shape[1]:
+    if not subsetsize <= sample.shape[1]:
         raise ValueError("subsetsize must be smaller than the total number of features: "
                          f"{sample.shape[1]}")
 

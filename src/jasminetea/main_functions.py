@@ -9,9 +9,9 @@ networks, as defined in Marsili & Roudi (2022) or Grigolon, Franz & Marsili (201
 import numpy as np
 from numpy.typing import NDArray
 
+from . import containers as cnt
 from . import engine as eg
 from . import errors as err
-from . import containers as cnt
 from .procedures import subset_explorers as sxp
 
 # -------------------------------------------------------------------------------------------------
@@ -462,82 +462,77 @@ def ResRel(sample: NDArray[np.integer]) -> tuple[float, float]:
 # -------------------------------------------------------------------------------------------------
 
 
-def CVS(sample: NDArray[np.integer], subsetSize: int=1, iterLimit: int=100,
-        stagnationLimit: int=10, subsetExplorerName: str='RandomFeatureReplacement') -> cnt.CVSResult:
-    r"""Compute the Critical Variable Selection algorithm.
+def CVS(sample: NDArray[np.integer], subsetSize: int=1,
+        iterLimit: int=100, stagnationLimit: int=10,
+        subsetExplorerName: str='RandomFeatureReplacement') -> cnt.CVSResult:
+    r"""Run the Critical Variable Selection algorithm.
 
-    This heuristic algorithm is designed for research of maximally relevant subsets of features
-    in a sample.
+    This heuristic algorithm searches for the subsets of variables of a given size
+    (``subsetSize``) whose relevance :math:`H[K]` is maximal, following
+    Grigolon, Franz & Marsili [1]_.
 
     Parameters
     ----------
     sample : ndarray of shape (N, n), dtype int
         Discrete data, with one observation per row and one variable per column.
-    subsetSize : int
-        Size of the explored subsets.
-    iterLimit : int
-        Maximal number of subset explored by the algorithm (iterations of the loop).
-    stagnationLimit : int
-        Maximal number of expored subsets with the same relevance.
-    subsetExplorerName : str
-        Name of the function that pick the next random subset.
+    subsetSize : int, default 1
+        Number of variables in each explored subset. Must be smaller than the number of
+        variables :math:`n`.
+    iterLimit : int, default 100
+        Maximal number of subsets proposed during the search.
+    stagnationLimit : int, default 10
+        Maximal number of consecutive proposals that do not strictly increase the
+        relevance. The search stops when this number is reached.
+    subsetExplorerName : str, default 'RandomFeatureReplacement'
+        Name of the function, in the module ``jasminetea.procedures.subset_explorers``,
+        that proposes the next subset. ``'RandomFeatureReplacement'`` replaces one
+        variable of the current subset, chosen at random, by a variable outside of it,
+        also chosen at random.
 
     Returns
     -------
-    result : cnt.CVSResult
-        The resolution :math:`H[s]` of the sample, in bits.
-    relevance : float
-        The relevance :math:`H[K]` of the sample, in bits.
+    CVSResult
+        Result of the search. Its attribute ``relevance`` is the maximal relevance found,
+        in bits, and its property ``solutions`` gives the distinct subsets that reach it.
 
     Raises
     ------
     TypeError
         If ``sample`` is not a numpy array, or if its dtype is not an integer type.
+        If ``subsetSize``, ``iterLimit`` or ``stagnationLimit`` is not an integer.
+        If ``subsetExplorerName`` is not a string.
     ValueError
         If ``sample`` is not 2D, or has no row or no column.
+        If ``iterLimit`` or ``stagnationLimit`` is not positive.
+        If ``subsetSize`` is not positive, or is not smaller than :math:`n`.
+        If ``subsetExplorerName`` is not the name of an available subset explorer.
 
     See Also
     --------
-    Resolution : Entropy :math:`H[s]` of the states.
-    Relevance : Entropy :math:`H[K]` of :math:`k_{s^{(i)}}`.
-    DegeneracyProfile : Number of states :math:`m_k` observed exactly :math:`k` times.
+    Relevance : Relevance :math:`H[K]` of a sample.
+    CVSResult : Object returned by this function.
 
     Notes
     -----
-    **Resolution**
+    The search starts from a subset of length ``subsetSize`` drawn at random. At each
+    step, the subset explorer proposes a new subset, and the relevance of the sample
+    restricted to the new subset of variables is computed:
 
-    A row drawn at random from the sample belongs to a state :math:`s` with
-    probability :math:`k_s / N`, with :math:`k_s` the number of occurrences of
-    the state :math:`s`. The resolution is the entropy of this distribution:
+    - if the relevance increases, the new subset is accepted and the stagnation counter
+      is reset to zero;
+    - if the relevance is unchanged, the new subset is accepted and the stagnation counter
+      increases by one;
+    - if the relevance decreases, the new subset is rejected and the stagnation counter
+      increases by one.
 
-    .. math::
+    The search stops after ``iterLimit`` proposals, or when the stagnation counter reaches
+    ``stagnationLimit``. The returned solutions are the subsets visited since the last
+    increase of the relevance, which all share the maximal relevance found.
 
-       H[s] = -\sum_s \frac{k_s}{N} \log_2 \frac{k_s}{N} \tag{1}
-
-    Grouping the states by their number of occurrences :math:`k`,
-    with :math:`m_k` the number of states observed exactly :math:`k` times,
-    gives equivalently:
-
-    .. math::
-
-       H[s] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k}{N} \tag{2}
-
-    **Relevance**
-
-    A row drawn at random from the sample belongs to a state observed :math:`k`
-    times with probability :math:`k \times m_k / N`. The relevance is the
-    entropy of this distribution:
-
-    .. math::
-
-       H[K] = -\sum_k \frac{k \times m_k}{N} \log_2 \frac{k \times m_k}{N} \tag{3}
-
-    In practice, our algorithm uses (2) and (3) that both sum
-    over :math:`k`. Using (1) would require summing over :math:`s` for the resolution
-    and over :math:`k` for the relevance, which is suboptimal.
-
-    Logarithms are in base 2, so the resolution and the relevance are expressed in bits.
-    Marsili & Roudi [2]_ use natural logarithms (nats).
+    Since the search is random and local, it may stop on a local maximum: the result is
+    not guaranteed to be the global maximum, and two runs can give different results.
+    Grigolon, Franz & Marsili [1]_ repeat the search several times and count how often
+    each variable is selected. This function performs a single search.
 
     References
     ----------
@@ -549,41 +544,18 @@ def CVS(sample: NDArray[np.integer], subsetSize: int=1, iterLimit: int=100,
 
     Examples
     --------
-    Four states :math:`s_1`, :math:`s_2`, :math:`s_3`, :math:`s_4` are observed
-    :math:`k_{s_1} = 4`, :math:`k_{s_2} = 2`, :math:`k_{s_3} = 1`, :math:`k_{s_4} = 1`
-    times.
-
-    The frequency class :math:`k = 1` contains the states :math:`\{s_3, s_4\}`
-    and covers 2 observations.
-    The frequency class :math:`k = 2` contains the states :math:`\{s_2\}`
-    and covers 2 observations.
-    The frequency class :math:`k = 4` contains the states :math:`\{s_1\}`
-    and covers 4 observations.
-
-    According to (2):
-
-    .. math::
-
-       H[s] = -\left(\frac{2}{8} \log_2 \frac{1}{8}
-              + \frac{2}{8} \log_2 \frac{2}{8}
-              + \frac{4}{8} \log_2 \frac{4}{8}\right)
-              = 1.75
-
-    According to (3):
-
-    .. math::
-
-       H[K] = -\left(\frac{2}{8} \log_2 \frac{2}{8}
-              + \frac{2}{8} \log_2 \frac{2}{8}
-              + \frac{4}{8} \log_2 \frac{4}{8}\right)
-              = 1.5
-
+    >>> import random
     >>> import numpy as np
     >>> import jasminetea as jst
-    >>> sample = np.array([[0, 0], [0, 0], [0, 0], [0, 0],
-    ...                    [0, 1], [0, 1], [1, 0], [1, 1]])
-    >>> jst.ResRel(sample)
-    (1.75, 1.5)
+    >>> sample = np.array([[0, 0, 1, 0], [0, 0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 0],
+    ...                    [0, 1, 0, 1], [0, 1, 0, 1], [1, 0, 1, 1], [1, 1, 0, 1]])
+    >>> random.seed(0)  # makes the random search reproducible
+    >>> result = jst.CVS(sample, subsetSize=2, stagnationLimit=30)
+    >>> result
+    CVSResult(relevance=1.5, subset_size=2)
+
+    >>> result.solutions
+    ((0, 1),)
     """
     err._check_sample(sample)
     err._check_positive_int_parameter(stagnationLimit)

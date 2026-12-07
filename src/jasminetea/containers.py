@@ -49,6 +49,13 @@ class CVSResult:
         return np.bincount(indices, minlength=self.sample.shape[1])
 
     def resolutions(self) -> dict[tuple[int, ...], float]:
-        """Dictionary associating each solution with its resolution."""
+        """Compute the resolution of each solution.
+
+        Returns
+        -------
+        dict[tuple[int, ...], float]
+            Dictionary associating each solution with the resolution :math:`H[s]`, in bits,
+            of the sample restricted to its variables.
+        """
         return {subset: eg._resolution(eg._subsampling(self.sample, subset))
                 for subset in self.solutions}
