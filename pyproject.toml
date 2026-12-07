@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "JasmineTea"
-version = "0.1.1"
+version = "0.1.2"
 description = "Information-theoretic toolbox for resolution and relevance."
 readme = "README.md"
-authors = [{ name = "Farès Blibeche", email = "faresblibeche@gmail.com" }]
+authors = [
+    { name = "Farès Blibeche" },
+    { email = "faresblibeche@gmail.com" },
+]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -41,4 +44,5 @@ testpaths = ["tests"]
 where = ["src"]
 
 [project.urls]
+Homepage = "https://pypi.org/project/JasmineTea/"
 Repository = "https://github.com/faresbbch/jasminetea-lib"
